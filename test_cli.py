@@ -18,6 +18,18 @@ class Cases(unittest.TestCase):
     def test_regression(self):
         self.check([], '/dev/My Disk 100 95 5 95% /media/My Disk\n', '95% /media/My Disk')
 
+    def test_help(self):
+        for flag in ("-h", "--help"):
+            with self.subTest(flag=flag):
+                result = subprocess.run(
+                    [sys.executable, SCRIPT, flag], input="invalid input",
+                    capture_output=True, text=True, timeout=5,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f"Usage: python3 {SCRIPT.name}", result.stdout)
+                self.assertIn("Example:", result.stdout)
+                self.assertEqual(result.stderr, "")
+
     def test_examples(self):
         self.check(['80'], 'dev 1 2 3 80% /a b\ndev 1 2 3 30% /', '80% /a b')
         self.check(['101'], '', None)
