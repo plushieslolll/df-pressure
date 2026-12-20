@@ -21,3 +21,7 @@ Replace example.txt with your own input or pipe text to the script.
 ## Test
 
 Run `python3 test_cli.py` to check the command line examples.
+
+## Input notes
+
+A source like /dev/My Disk used to shift the capacity column and silently hide a full filesystem. The parser now locates the numeric block counts and percentage together, preserving spaces in the mount point.
