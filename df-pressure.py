@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """Find full Linux filesystems and inode exhaustion in df output"""
+import json
 import sys
 import re
 
+jsonl = sys.argv[1:2] == ['--jsonl']
+if jsonl:
+    del sys.argv[1]
+
 if sys.argv[1:] in (["-h"], ["--help"]):
-    print("Usage: python3 df-pressure.py [MIN_PERCENT]")
+    print("Usage: python3 df-pressure.py [--jsonl] [MIN_PERCENT]")
     print(__doc__)
+    print('Use --jsonl first for one JSON object per result.')
     print('Pipe df -P for blocks or df -Pi for inodes. Pass a minimum percent. Rows without numeric percentages are skipped. Default threshold: 90%.')
     print('Example: python3 df-pressure.py 90 < example.txt')
     sys.exit(0)
@@ -24,4 +30,10 @@ for line in sys.stdin:
     if match and int(match[1]) >= threshold:
         rows.append((int(match[1]), match[2]))
 for pct, mount in sorted(rows, reverse=True):
-    print(f'{pct}% {mount}')
+    if jsonl:
+        print(json.dumps({
+            'mount': mount,
+            'used_percent': pct,
+        }, allow_nan=False))
+    else:
+        print(f'{pct}% {mount}')
