@@ -18,6 +18,20 @@ python3 df-pressure.py 90 < example.txt
 
 Replace example.txt with your own input or pipe text to the script.
 
+## JSON Lines
+
+Write filesystem usage as newline-delimited JSON for use in scripts. The default text output stays unchanged.
+
+```sh
+python3 df-pressure.py --jsonl 90 < example.txt
+```
+
+First output record
+
+```json
+{"mount": "/", "used_percent": 91}
+```
+
 ## Test
 
 Run `python3 test_cli.py` to check the command line examples.
