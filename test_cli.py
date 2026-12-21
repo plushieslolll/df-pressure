@@ -30,6 +30,25 @@ class Cases(unittest.TestCase):
                 self.assertIn("Example:", result.stdout)
                 self.assertEqual(result.stderr, "")
 
+    def test_input_boundaries(self):
+        self.check(['90%'], 'disk 100 90 10 90% /', '90% /')
+        result = subprocess.run(
+            [sys.executable, SCRIPT, *['8_0']], input='',
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertTrue(result.stderr.strip())
+        self.assertEqual(result.stdout.strip(), '')
+        result = subprocess.run(
+            [sys.executable, SCRIPT, *['10', '50']], input='',
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertTrue(result.stderr.strip())
+        self.assertEqual(result.stdout.strip(), '')
+
     def test_examples(self):
         self.check(['80'], 'dev 1 2 3 80% /a b\ndev 1 2 3 30% /', '80% /a b')
         self.check(['101'], '', None)
